@@ -38,11 +38,16 @@ public class TestContext {
         closeInitialDialogIfPresent();
     }
 
-    /** Cierra la sesión de Appium. */
+    /** Cierra la sesión de Appium. Si la sesión ya estaba caída, igual deja el contexto limpio. */
     public void quit() {
         if (driver != null) {
-            driver.quit();
-            driver = null;
+            try {
+                driver.quit();
+            } catch (RuntimeException ignorada) {
+                // La sesión ya no existía: no hay nada más que cerrar
+            } finally {
+                driver = null;
+            }
         }
     }
 
