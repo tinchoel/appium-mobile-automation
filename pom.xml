@@ -13,6 +13,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <cucumber.version>7.20.1</cucumber.version>
         <allure.version>2.29.1</allure.version>
+        <allure.cli.version>2.29.0</allure.cli.version>
         <junit.version>5.13.4</junit.version>
     </properties>
 
@@ -95,11 +96,37 @@
                 <version>3.5.2</version>
             </plugin>
 
-            <!-- Allure: genera el reporte HTML con "mvn allure:report" o lo abre con "mvn allure:serve" -->
+            <!-- Limpieza: "mvn clean" borra target/ y, además, SOLO estas dos carpetas generadas por Allure.
+                 No se borra nada más (no hay comodines fuera de ellas ni se siguen enlaces simbólicos). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>${project.basedir}/allure-results</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>${project.basedir}/allure-report</directory>
+                        </fileset>
+                    </filesets>
+                    <followSymLinks>false</followSymLinks>
+                </configuration>
+            </plugin>
+
+            <!-- Allure: "mvn allure:report" genera el HTML en allure-report/ a partir de allure-results/;
+                 "mvn allure:serve" lo genera y lo abre en el navegador. Ambas carpetas están en la raíz.
+                 La carpeta donde ESCRIBE el adaptador se define en src/test/resources/allure.properties. -->
             <plugin>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-maven</artifactId>
                 <version>2.12.0</version>
+                <configuration>
+                    <reportVersion>${allure.cli.version}</reportVersion>
+                    <resultsDirectory>${project.basedir}/allure-results</resultsDirectory>
+                    <reportDirectory>${project.basedir}/allure-report</reportDirectory>
+                </configuration>
             </plugin>
         </plugins>
     </build>
