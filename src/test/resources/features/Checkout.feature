@@ -1,4 +1,4 @@
-@Android @checkout
+@Android @checkout @allure.label.epic:Compra @allure.label.feature:Checkout
 Feature: Checkout
   Como usuario de la tienda móvil
   Quiero completar la compra de los productos de mi carrito

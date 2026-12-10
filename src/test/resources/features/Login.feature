@@ -1,5 +1,5 @@
-@Android @login
-Feature: Inicio de sesión en la aplicación
+@Android @login @allure.label.epic:Autenticación @allure.label.feature:Login
+Feature: Login
   Como usuario de la tienda móvil
   Quiero iniciar sesión con mi cuenta
   Para acceder al catálogo de productos

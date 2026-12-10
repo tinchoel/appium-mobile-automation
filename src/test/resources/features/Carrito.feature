@@ -1,5 +1,5 @@
-@Android @carrito
-Feature: Carrito de compras
+@Android @carrito @allure.label.epic:Compra @allure.label.feature:Carrito
+Feature: Carrito
   Como usuario de la tienda móvil
   Quiero agregar productos al carrito
   Para revisarlos antes de comprar

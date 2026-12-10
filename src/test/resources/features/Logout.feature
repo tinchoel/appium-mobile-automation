@@ -1,5 +1,5 @@
-@Android @logout
-Feature: Cierre de sesión
+@Android @logout @allure.label.epic:Autenticación @allure.label.feature:Logout
+Feature: Logout
   Como usuario de la tienda móvil
   Quiero cerrar mi sesión
   Para proteger mi cuenta cuando termino de usar la app

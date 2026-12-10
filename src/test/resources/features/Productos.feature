@@ -1,5 +1,5 @@
-@Android @productos
-Feature: Selección de productos
+@Android @productos @allure.label.epic:Compra @allure.label.feature:Productos
+Feature: Productos
   Como usuario de la tienda móvil
   Quiero explorar el catálogo y ver el detalle de un producto
   Para decidir qué comprar
