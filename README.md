@@ -33,7 +33,12 @@ src/test/
     ├── features/    Escenarios Gherkin
     ├── data/        Datos de prueba en CSV
     └── config.properties
-docs/                Documentación de cada avance y capturas de evidencia
+scripts/             Scripts de Windows: reporte con historial, empaquetado de entrega y datos del entorno
+entrega-reporte/     Plantillas del paquete de entrega del reporte (LEEME, informe y script de apertura)
+ci-resultados/       Resultados de Allure de una ejecución local, que usa el pipeline de CI
+.github/workflows/   Pipeline de GitHub Actions que genera y publica el reporte
+ejecutar-suite.cmd   Ejecuta la suite, genera el reporte y lo comprime
+docs/                Documentación de cada avance, capturas de evidencia y perfiles de capabilities
 ```
 
 Patrón de diseño: **Page Object Model** con **Page Factory** (`@AndroidFindBy`). Todas las pantallas heredan de `BaseScreen`, que reúne las esperas explícitas y las acciones comunes.
@@ -65,7 +70,9 @@ mvn clean test "-Dtest=CucumberTestRunner"
 mvn clean test "-Dtest=CucumberTestRunner" "-Dcucumber.filter.tags=@smoke"
 ```
 
-Suite completa con reporte Allure (un solo comando; deja `allure-results/`, `allure-report/` y `allure-report.zip`):
+## Reporte Allure
+
+Suite completa con reporte (un solo comando; deja `allure-results/`, `allure-report/` y `allure-report.zip`):
 
 ```text
 ejecutar-suite.cmd
@@ -77,7 +84,37 @@ Para ver el reporte en el navegador después de la ejecución:
 mvn allure:serve
 ```
 
-Detalle en `docs/avance-6.2.md`.
+| Carpeta | Contenido | ¿Se versiona? |
+|---------|-----------|---------------|
+| `allure-results/` | Resultados de la ejecución, que escribe el adaptador de Allure | No |
+| `allure-report/` | Reporte HTML generado a partir de los resultados | No |
+| `.allure-history/` | Historial entre ejecuciones, separado por plataforma | No |
+
+`mvn clean` borra `target/`, `allure-results/` y `allure-report/`, y nada más. Cada ejecución produce un reporte que corresponde solo a esa corrida.
+
+**Reporte con historial** (tendencias entre ejecuciones). Recupera el historial anterior, genera el reporte y guarda el historial actualizado:
+
+```text
+scripts\reporte-con-historial.cmd android
+```
+
+**Paquete de entrega** (ZIP con el reporte, `LEEME.md`, informe y evidencias), después de ejecutar el comando anterior dos veces:
+
+```text
+scripts\empaquetar-entrega-6.4.cmd
+```
+
+El reporte no se abre con doble clic en `index.html`: se necesita un servidor local (`mvn allure:serve`, o `abrir-reporte.cmd` dentro del ZIP).
+
+## Pipeline de CI/CD
+
+`.github/workflows/reporte-allure.yml` genera el reporte con Maven, gestiona el historial con la caché de GitHub Actions y publica el ZIP como artefacto. **Las pruebas no se ejecutan en CI** (no hay emulador ni Appium): usa los resultados de una ejecución local guardados en `ci-resultados/android/`. Para actualizarlos, después de ejecutar la suite:
+
+```text
+scripts\guardar-resultados-ci.cmd
+```
+
+Detalle en `docs/avance-6.4.md`.
 
 ## Escenarios BDD
 
@@ -90,6 +127,13 @@ Detalle en `docs/avance-6.2.md`.
 | `Logout.feature` | Cierre de sesión |
 
 Tags: `@Android` en todos, más `@login`, `@productos`, `@carrito`, `@checkout`, `@logout`, `@multiusuario` y `@smoke`. Los datos del `Scenario Outline` están en `src/test/resources/data/usuarios.csv`.
+
+**Clasificación en el reporte.** Cada `.feature` lleva etiquetas de Allure (`@allure.label.epic` y `@allure.label.feature`) que heredan todos sus escenarios y se ven en la pestaña **Behaviors**:
+
+| Épica | Features |
+|-------|----------|
+| Autenticación | Login, Logout |
+| Compra | Productos, Carrito, Checkout |
 
 ## Defectos conocidos de la app
 
@@ -107,5 +151,9 @@ mvn clean test "-Dtest=CucumberTestRunner" "-Dcucumber.filter.tags=@known-issue"
 | Arquitectura y diagrama de clases | `docs/arquitectura.md`, `docs/avance-4.1.md` |
 | Screen Objects y Page Factory | `docs/avance-4.2.md`, `docs/avance-4.3.md`, `docs/avance-4.4.md` |
 | BDD y Cucumber | `docs/avance-5.1.md`, `docs/avance-5.2.md`, `docs/bdd-step-definitions.md`, `docs/bdd-logout-outline.md`, `docs/bdd-datos-csv.md` |
-| Reporte Allure | `docs/allure-report.md` |
+| Escenarios Gherkin, Step Definitions y Hooks | `docs/avance-5.3.md`, `docs/avance-5.4.md`, `docs/avance-5.5.md` |
+| Reporte Allure y carpetas de salida | `docs/allure-report.md`, `docs/avance-6.1.md`, `docs/avance-6.2.md` |
+| Épicas y Features en el reporte | `docs/avance-6.3.md` |
+| Historial, pipeline y paquete de entrega del reporte | `docs/avance-6.4.md`, `docs/evidencias-6.4/` |
+| Extensión a iOS (propuesta teórica y capabilities) | `docs/avance-6.5.md`, `docs/capabilities/` |
 | Entrega Final | `docs/entrega-final.md` |
