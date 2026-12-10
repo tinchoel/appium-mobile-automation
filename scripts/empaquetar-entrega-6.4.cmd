@@ -42,7 +42,13 @@ echo [4/5] Juntando los archivos del paquete.
 xcopy "allure-report" "%OUT%\allure-report" /e /i /q /y >nul
 copy /y "entrega-reporte\LEEME.md" "%OUT%\LEEME.md" >nul
 copy /y "entrega-reporte\abrir-reporte.cmd" "%OUT%\abrir-reporte.cmd" >nul
-copy /y "docs\capturas\2[4-8]-*.png" "%OUT%\evidencias\" >nul 2>&1
+for %%n in (24 25 26 27 28) do (
+    if exist "docs\capturas\%%n-*.png" (
+        copy /y "docs\capturas\%%n-*.png" "%OUT%\evidencias\" >nul
+    ) else (
+        echo ATENCION: falta la captura %%n en docs\capturas
+    )
+)
 if exist "docs\evidencias-6.4" xcopy "docs\evidencias-6.4" "%OUT%\evidencias" /e /i /q /y >nul
 
 set "COMMIT=desconocido"
