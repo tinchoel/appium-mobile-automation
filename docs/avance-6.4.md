@@ -65,3 +65,38 @@ No usar `allure:serve` como parte del circuito: genera un reporte temporal. El h
 - No ejecutar dos instancias a la vez sobre la misma carpeta: compartirían `allure-results/` y el historial.
 - Para comparar duraciones, mantener condiciones similares (mismo emulador, mismos escenarios). Un aumento no prueba por sí solo una regresión.
 - Si se renombra un escenario, Allure lo trata como un caso distinto y pierde su historial individual.
+
+## Pipeline de CI/CD (GitHub Actions)
+
+Archivo: `.github/workflows/reporte-allure.yml`. Se ejecuta a mano (`workflow_dispatch`) y cuando cambian
+`ci-resultados/`, el `pom.xml` o el propio workflow.
+
+**Las pruebas no se ejecutan en CI.** GitHub Actions no dispone de emulador Android ni de servidor Appium para
+este proyecto. Siguiendo la consigna, el pipeline usa los resultados de una ejecución local, guardados en
+`ci-resultados/android/`. Eso queda marcado en el reporte: el panel Environment indica `Pruebas.ejecutadas.en.CI=No`.
+
+| Paso del pipeline | Qué hace |
+|-------------------|----------|
+| Recuperar historial | Restaura la caché `.allure-history/android` de la ejecución anterior de la misma rama |
+| Preparar los resultados | Copia `ci-resultados/android/` a `allure-results/`, copia el historial adentro y agrega datos del entorno |
+| Generar el reporte | `mvn -B allure:report` |
+| Guardar historial | Copia `allure-report/history` a `.allure-history/android/history` |
+| Comprimir y publicar | `allure-report.zip` como artefacto `allure-report-android` (siempre, con `if: always()`) |
+| Guardar caché | Guarda el historial actualizado para la próxima ejecución |
+| Verificar el estado | Falla el job si algún resultado es `failed` o `broken`: el reporte se publica, pero el estado no se oculta |
+
+- El orden es el del circuito de historial: recuperar → generar → guardar.
+- La caché es práctica pero puede expirar o ser eliminada. Para conservación garantizada haría falta almacenamiento persistente.
+- `concurrency` serializa las ejecuciones: dos jobs en paralelo partirían del mismo historial y generarían series independientes.
+- El artefacto descargable de GitHub contiene el `allure-report.zip` adentro.
+
+### Actualizar los resultados que usa CI
+
+Después de una ejecución local de la suite:
+
+```text
+scripts\guardar-resultados-ci.cmd
+```
+
+Copia `allure-results/` (sin `history`) a `ci-resultados/android/`. Luego se hace commit y push, y el pipeline arranca solo.
+La carpeta no se llama `allure-results` para que el `.gitignore` no la excluya.

@@ -1,0 +1,110 @@
+name: Reporte Allure
+
+# CI no tiene emulador Android ni servidor Appium, por lo que las pruebas NO se ejecutan en este pipeline.
+# Se usan los resultados de Allure de una ejecución local, guardados en ci-resultados/android/
+# (se actualizan con scripts/guardar-resultados-ci.cmd). El pipeline genera el reporte con Maven,
+# gestiona el historial, publica el ZIP y deja marcado en el entorno que las pruebas se corrieron en local.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'ci-resultados/**'
+      - '.github/workflows/reporte-allure.yml'
+      - 'pom.xml'
+
+# Una sola ejecución a la vez por serie de historial: dos jobs en paralelo partirían del mismo historial.
+concurrency:
+  group: allure-android
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reporte:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17 y Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Recuperar historial de Android
+        uses: actions/cache/restore@v4
+        with:
+          path: .allure-history/android
+          key: allure2-android-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            allure2-android-${{ github.ref_name }}-
+
+      - name: Preparar los resultados
+        run: |
+          set -euo pipefail
+          test -d ci-resultados/android || { echo "Falta ci-resultados/android: ejecutar scripts/guardar-resultados-ci.cmd y subirlo."; exit 1; }
+          rm -rf allure-results allure-report
+          mkdir -p allure-results
+          cp -R ci-resultados/android/. allure-results/
+          # El historial se restaura DESPUÉS de copiar los resultados y ANTES de generar el reporte
+          rm -rf allure-results/history
+          if [ -d .allure-history/android/history ]; then
+            cp -R .allure-history/android/history allure-results/history
+            echo "Historial recuperado."
+          else
+            echo "Primera ejecución sin historial previo."
+          fi
+          # Datos del entorno que se muestran en el reporte
+          {
+            echo "Origen.resultados=Ejecucion local (emulador Android)"
+            echo "Pruebas.ejecutadas.en.CI=No: CI solo genera el reporte"
+            echo "Generado.en=GitHub Actions"
+            echo "Commit=${GITHUB_SHA}"
+            echo "Ejecucion.CI=${GITHUB_RUN_ID}"
+          } >> allure-results/environment.properties
+
+      - name: Generar el reporte con Maven
+        run: mvn -B allure:report
+
+      - name: Guardar el historial para la próxima ejecución
+        run: |
+          set -euo pipefail
+          test -d allure-report/history || { echo "El reporte no generó la carpeta history."; exit 1; }
+          rm -rf .allure-history/android/history.next
+          mkdir -p .allure-history/android
+          cp -R allure-report/history .allure-history/android/history.next
+          rm -rf .allure-history/android/history
+          mv .allure-history/android/history.next .allure-history/android/history
+
+      - name: Comprimir el reporte
+        run: zip -r allure-report.zip allure-report
+
+      - name: Publicar el reporte (ZIP)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-android
+          path: allure-report.zip
+          if-no-files-found: warn
+
+      - name: Guardar historial actualizado
+        if: ${{ always() && hashFiles('.allure-history/android/history/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .allure-history/android
+          key: allure2-android-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # El reporte se publica siempre, pero el estado de las pruebas no se oculta:
+      # si algún resultado no es "passed" (y no está omitido), el job termina en rojo.
+      - name: Verificar el estado de las pruebas
+        run: |
+          set -euo pipefail
+          jq -r '.status' allure-results/*-result.json | sort | uniq -c
+          if jq -r '.status' allure-results/*-result.json | grep -Eq '^(failed|broken)$'; then
+            echo "Hay pruebas fallidas o rotas en los resultados."
+            exit 1
+          fi
