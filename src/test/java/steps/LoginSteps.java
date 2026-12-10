@@ -9,7 +9,6 @@ import support.TestContext;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pasos del login, resueltos con HomeScreen y LoginScreen. */
@@ -69,47 +68,36 @@ public class LoginSteps {
         assertEquals("Products", context.home().getProductTitle(), "Título del catálogo");
     }
 
+    /** Rechazo del acceso: sigue visible el login y no aparece el indicador del área autenticada (el catálogo). */
     @Then("debería permanecer en la pantalla de inicio de sesión")
     public void permaneceEnLogin() {
         assertTrue(context.login().isDisplayed(), "Debe seguir visible la pantalla de inicio de sesión");
+        assertTrue(context.home().isCatalogAbsent(), "No debe verse el catálogo: el usuario no está autenticado");
     }
 
-    @Then("debería visualizar un mensaje de error")
-    public void visualizaMensajeDeError() {
+    /** Verifica el texto del mensaje de error; alcanza con que el mensaje de la app contenga el texto esperado. */
+    @Then("debería visualizar el mensaje de error {string}")
+    public void visualizaElMensajeDeError(String esperado) {
         String mensaje = context.login().getErrorMessage();
-        assertFalse(mensaje.isBlank(), "Debe mostrarse un mensaje de error");
-    }
-
-    @Then("debería visualizar un mensaje indicando que el usuario está bloqueado")
-    public void visualizaMensajeDeBloqueo() {
-        String mensaje = context.login().getErrorMessage();
-        assertTrue(mensaje.contains("locked out"), "Mensaje de usuario bloqueado. Se vio: " + mensaje);
+        assertTrue(mensaje.contains(esperado),
+                "Mensaje de error esperado: \"" + esperado + "\". Se vio: \"" + mensaje + "\"");
     }
 
     /** Verifica el resultado esperado que figura en data/usuarios.csv para el caso indicado. */
     @Then("debería ver el resultado esperado del caso {string}")
     public void veElResultadoDelCaso(String caso) {
-        verificarResultado(CsvReader.row(ARCHIVO_USUARIOS, "caso", caso).get("resultado"));
+        verificarResultado(CsvReader.row(ARCHIVO_USUARIOS, "caso", caso));
     }
 
-    /** Resultados posibles: "catálogo", "usuario bloqueado", "usuario obligatorio" y "mensaje de error". */
-    private void verificarResultado(String resultado) {
-        switch (resultado) {
+    /** Resultados posibles: "catálogo" (login correcto) o "rechazo" (sigue en el login con el mensaje de la columna mensaje). */
+    private void verificarResultado(Map<String, String> datos) {
+        switch (datos.get("resultado")) {
             case "catálogo" -> visualizaElCatalogo();
-            case "usuario bloqueado" -> {
+            case "rechazo" -> {
                 permaneceEnLogin();
-                visualizaMensajeDeBloqueo();
+                visualizaElMensajeDeError(datos.get("mensaje"));
             }
-            case "usuario obligatorio" -> {
-                permaneceEnLogin();
-                String mensaje = context.login().getErrorMessage();
-                assertTrue(mensaje.contains("Username is required"), "Mensaje de usuario obligatorio. Se vio: " + mensaje);
-            }
-            case "mensaje de error" -> {
-                permaneceEnLogin();
-                visualizaMensajeDeError();
-            }
-            default -> throw new IllegalArgumentException("Resultado no reconocido: " + resultado);
+            default -> throw new IllegalArgumentException("Resultado no reconocido: " + datos.get("resultado"));
         }
     }
 }

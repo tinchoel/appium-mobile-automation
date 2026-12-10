@@ -22,7 +22,7 @@ Feature: Inicio de sesión en la aplicación
     And ingresa la contraseña "clave-incorrecta"
     And presiona el botón de iniciar sesión
     Then debería permanecer en la pantalla de inicio de sesión
-    And debería visualizar un mensaje de error
+    And debería visualizar el mensaje de error "Provided credentials do not match any user in this service."
 
   # Defecto conocido de la app: permite iniciar sesión con un usuario que no existe.
   @known-issue
@@ -31,26 +31,26 @@ Feature: Inicio de sesión en la aplicación
     And ingresa la contraseña "10203040"
     And presiona el botón de iniciar sesión
     Then debería permanecer en la pantalla de inicio de sesión
-    And debería visualizar un mensaje de error
+    And debería visualizar el mensaje de error "Provided credentials do not match any user in this service."
 
   Scenario: Inicio de sesión con un usuario bloqueado
     When ingresa el usuario "alice@example.com"
     And ingresa la contraseña "10203040"
     And presiona el botón de iniciar sesión
     Then debería permanecer en la pantalla de inicio de sesión
-    And debería visualizar un mensaje indicando que el usuario está bloqueado
+    And debería visualizar el mensaje de error "locked out"
 
   Scenario: Inicio de sesión sin ingresar el usuario
     When ingresa la contraseña "10203040"
     And presiona el botón de iniciar sesión
     Then debería permanecer en la pantalla de inicio de sesión
-    And debería visualizar un mensaje de error
+    And debería visualizar el mensaje de error "Username is required"
 
   Scenario: Inicio de sesión sin ingresar la contraseña
     When ingresa el usuario "bod@example.com"
     And presiona el botón de iniciar sesión
     Then debería permanecer en la pantalla de inicio de sesión
-    And debería visualizar un mensaje de error
+    And debería visualizar el mensaje de error "Enter Password"
 
   # Los datos de cada caso (usuario, contraseña y resultado esperado) están en data/usuarios.csv
   @multiusuario

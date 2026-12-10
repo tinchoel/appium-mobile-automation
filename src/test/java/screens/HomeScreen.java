@@ -55,6 +55,14 @@ public class HomeScreen extends BaseScreen {
         tap(confirmButton);
     }
 
+    /**
+     * Comprobación inmediata (sin espera): true si el catálogo no está en pantalla. Se usa después de
+     * confirmar que la pantalla de login ya se ve, para no esperar el tiempo completo del timeout.
+     */
+    public boolean isCatalogAbsent() {
+        return driver.findElements(id("productTV")).isEmpty();
+    }
+
     /** true si el catálogo se muestra dentro del tiempo de espera. */
     public boolean isProductScreenDisplayed() {
         try {

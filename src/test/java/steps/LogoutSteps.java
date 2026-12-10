@@ -4,7 +4,6 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import support.TestContext;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Pasos del cierre de sesión, resueltos con HomeScreen y LoginScreen. */
@@ -28,6 +27,6 @@ public class LogoutSteps {
 
     @Then("no debería visualizar el catálogo de productos")
     public void noVisualizaElCatalogo() {
-        assertFalse(context.home().isProductScreenDisplayed(), "Sin sesión no debe mostrarse el catálogo");
+        assertTrue(context.home().isCatalogAbsent(), "Sin sesión no debe mostrarse el catálogo");
     }
 }

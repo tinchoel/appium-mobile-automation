@@ -1,6 +1,6 @@
-caso,usuario,contrasena,resultado
-usuario_valido,bod@example.com,10203040,catálogo
-usuario_bloqueado,alice@example.com,10203040,usuario bloqueado
-sin_usuario,,10203040,usuario obligatorio
-sin_contrasena,bod@example.com,,mensaje de error
-clave_incorrecta,bod@example.com,clave-incorrecta,mensaje de error
+caso,usuario,contrasena,resultado,mensaje
+usuario_valido,bod@example.com,10203040,catálogo,
+usuario_bloqueado,alice@example.com,10203040,rechazo,locked out
+sin_usuario,,10203040,rechazo,Username is required
+sin_contrasena,bod@example.com,,rechazo,Enter Password
+clave_incorrecta,bod@example.com,clave-incorrecta,rechazo,Provided credentials do not match any user in this service.
