@@ -1,0 +1,11 @@
+{
+  "platformName": "iOS",
+  "appium:automationName": "XCUITest",
+  "appium:deviceName": "<NOMBRE_SIMULADOR_IOS>",
+  "appium:udid": "<UDID_SIMULADOR_IOS>",
+  "appium:platformVersion": "<VERSION_IOS>",
+  "appium:app": "<RUTA_APP_IOS>",
+  "appium:bundleId": "<BUNDLE_ID_APP_IOS>",
+  "appium:noReset": false,
+  "appium:wdaLaunchTimeout": 120000
+}
