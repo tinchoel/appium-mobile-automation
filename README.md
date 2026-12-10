@@ -14,7 +14,7 @@ Cubre el flujo de e-commerce completo: login, selección de productos, carrito, 
 | Appium Java Client | 10.1.1 |
 | JUnit 5 | 5.13.4 |
 | Cucumber | 7.20.1 |
-| Allure Report | 2.29.1 |
+| Allure (adaptador / Report) | 2.29.1 / 2.29.0 |
 | Dispositivo de prueba | Emulador Android 16 (API 36) |
 
 ## Estructura
@@ -65,11 +65,19 @@ mvn clean test "-Dtest=CucumberTestRunner"
 mvn clean test "-Dtest=CucumberTestRunner" "-Dcucumber.filter.tags=@smoke"
 ```
 
-Reporte Allure (después de ejecutar Cucumber):
+Suite completa con reporte Allure (un solo comando; deja `allure-results/`, `allure-report/` y `allure-report.zip`):
+
+```text
+ejecutar-suite.cmd
+```
+
+Para ver el reporte en el navegador después de la ejecución:
 
 ```text
 mvn allure:serve
 ```
+
+Detalle en `docs/avance-6.2.md`.
 
 ## Escenarios BDD
 
