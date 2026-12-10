@@ -100,3 +100,24 @@ scripts\guardar-resultados-ci.cmd
 
 Copia `allure-results/` (sin `history`) a `ci-resultados/android/`. Luego se hace commit y push, y el pipeline arranca solo.
 La carpeta no se llama `allure-results` para que el `.gitignore` no la excluya.
+
+## Paquete de entrega (ZIP con informe y evidencias)
+
+Comando: `scripts\empaquetar-entrega-6.4.cmd`. Parte de `allure-results/` de la última ejecución local (que ya trae el
+historial), escribe los datos del entorno, regenera el reporte con Maven guardando el registro, comprueba que el
+historial tenga 2 entradas y arma `reporte-allure-6.4.zip`.
+
+| Elemento del ZIP | De dónde sale |
+|------------------|---------------|
+| `allure-report/` | Reporte regenerado con Maven |
+| `LEEME.md`, `abrir-reporte.cmd` | `entrega-reporte/` del repositorio |
+| `INFORME.md` | `entrega-reporte/INFORME.plantilla.md`, con identificador, fecha y commit completados por el script |
+| `evidencias/generacion-reporte.log` | Salida de `mvn allure:report` |
+| `evidencias/*.png` | `docs/capturas/24` a `28` |
+| `evidencias/verificacion-descompresion.md` | `docs/evidencias-6.4/` (se escribe a mano tras la verificación) |
+
+El reporte se abre con `abrir-reporte.cmd`, que levanta un servidor local (JDK 18+, Python 3 o Allure CLI),
+porque Allure no se ve con doble clic en `index.html`.
+
+`scripts\reporte-con-historial.cmd` también escribe `environment.properties` en cada ejecución, para que el panel
+Environment del reporte muestre plataforma, emulador, versiones y commit.

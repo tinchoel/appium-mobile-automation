@@ -39,6 +39,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
+call scripts\escribir-entorno.cmd "%RESULTS%"
+
 echo [2/5] Recuperando el historial de %PLATFORM%.
 if exist "%RESULTS%\history" rmdir /s /q "%RESULTS%\history"
 if exist "%CACHE%\history" (
